@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>库蕾卡恰</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a0f18;overflow:hidden}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0}
+  #tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);text-align:center;
+       color:#ffd6e6;font:600 13px/1.6 -apple-system,"PingFang SC",sans-serif;pointer-events:none;
+       text-shadow:0 1px 6px rgba(0,0,0,.5);z-index:9}
+  #bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd6e6;
+      background:radial-gradient(120% 80% at 50% 30%,#3a1d33 0%,#1a0f18 70%);
+      font:600 15px/1.8 -apple-system,"PingFang SC",sans-serif;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="bg">库蕾卡恰 · 载入中…</div>
+<iframe id="f" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen playsinline style="display:none"></iframe>
+<div id="tip">竖屏游玩 · 轻触屏幕可跳过开场</div>
+<script>
+(function(){
+  var FALLBACK = "https://aka.doubaocdn.com/s/99H4Tz1m4f";
+  var SRC = [
+    "src.json",
+    "https://raw.githubusercontent.com/marchinlab/kurekacha/main/src.json"
+  ];
+  var jumped = false, timer = null;
+  function show(url){
+    if (jumped) return;
+    jumped = true;
+    if (timer) clearTimeout(timer);
+    var f = document.getElementById('f'), bg = document.getElementById('bg');
+    f.src = url; f.style.display = 'block';
+    if (bg) bg.style.display = 'none';
+  }
+  function pick(list){
+    var v = -1, url = null;
+    list.forEach(function(o){
+      if (!o) return;
+      var n = Number(o.v);
+      if (!isFinite(n) || !o.url) return;
+      if (n > v) { v = n; url = o.url; }
+    });
+    return url;
+  }
+  function tryFetch(i, acc){
+    if (i >= SRC.length) { finish(acc); return; }
+    var done = false;
+    var to = setTimeout(function(){ if(!done){ done = true; tryFetch(i+1, acc); } }, 900);
+    fetch(SRC[i], {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(o){ if (done) return; done = true; clearTimeout(to); if (o) acc.push(o); tryFetch(i+1, acc); })
+    .catch(function(){ if (done) return; done = true; clearTimeout(to); tryFetch(i+1, acc); });
+  }
+  function finish(acc){ show(pick(acc) || FALLBACK); }
+  timer = setTimeout(function(){ show(FALLBACK); }, 4500);
+  tryFetch(0, []);
+})();
+</script>
+</body>
+</html>
