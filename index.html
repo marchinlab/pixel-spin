@@ -6,20 +6,46 @@
 <title>像素爆旋 · 对战</title>
 <style>
   html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
-  #f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-  #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#7fd7ff;
-      font:600 15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:.08em;
-      pointer-events:none;transition:opacity .4s}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#05070c}
+  #ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      color:#7fd7ff;font:600 14px/1.8 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:.1em;
+      pointer-events:none;transition:opacity .35s;text-align:center}
+  #ld b{font-size:20px;letter-spacing:.2em;color:#eaf6ff;margin-bottom:6px}
 </style>
 </head>
 <body>
-<div id="ld">载入中…</div>
-<iframe id="f" src="https://aka.doubaocdn.com/s/6ZnFV8AE2M" allow="autoplay; fullscreen"
-        allowfullscreen referrerpolicy="no-referrer"></iframe>
+<div id="ld"><b>像素爆旋 · 对战</b><span id="lt">载入中…</span></div>
+<iframe id="f" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="no-referrer"></iframe>
 <script>
 (function(){
-  var f=document.getElementById('f'), ld=document.getElementById('ld');
-  f.addEventListener('load', function(){ ld.style.opacity=0; setTimeout(function(){ ld.remove(); }, 450); });
+  var FB="https://aka.doubaocdn.com/s/5aGRiN83fP",
+      f=document.getElementById('f'), ld=document.getElementById('ld'), lt=document.getElementById('lt'), done=false;
+  f.addEventListener('load', function(){
+    if(!done) return;
+    ld.style.opacity=0; setTimeout(function(){ if(ld.parentNode) ld.parentNode.removeChild(ld); },400);
+  });
+  function go(u){
+    if(done) return; done=true;
+    f.src=u;
+    setTimeout(function(){ lt.textContent="连接较慢，请稍候…"; },6000);
+  }
+  function j(u,n){
+    return fetch(u,{cache:"no-store"}).then(function(r){
+      if(!r.ok) throw 0; return r.json();
+    }).catch(function(){ return {v:n,url:0}; });
+  }
+  Promise.all([
+    j("src.json",-1),
+    j("https://raw.githubusercontent.com/marchinlab/pixel-spin/main/src.json",-1)
+  ]).then(function(rs){
+    var best=null;
+    for(var i=0;i<rs.length;i++){
+      var o=rs[i];
+      if(o&&typeof o.url==="string"&&o.url.indexOf("http")===0&&(best===null||(o.v||0)>(best.v||0))) best=o;
+    }
+    go(best?best.url:FB);
+  }).catch(function(){ go(FB); });
+  setTimeout(function(){ if(!done) go(FB); },4500);
 })();
 </script>
 </body>
