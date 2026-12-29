@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>像素爆旋 · 对战</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070c;overflow:hidden}
+  #f{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+  #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#7fd7ff;
+      font:600 15px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:.08em;
+      pointer-events:none;transition:opacity .4s}
+</style>
+</head>
+<body>
+<div id="ld">载入中…</div>
+<iframe id="f" src="https://aka.doubaocdn.com/s/6ZnFV8AE2M" allow="autoplay; fullscreen"
+        allowfullscreen referrerpolicy="no-referrer"></iframe>
+<script>
+(function(){
+  var f=document.getElementById('f'), ld=document.getElementById('ld');
+  f.addEventListener('load', function(){ ld.style.opacity=0; setTimeout(function(){ ld.remove(); }, 450); });
+})();
+</script>
+</body>
+</html>
